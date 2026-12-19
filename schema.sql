@@ -130,6 +130,25 @@ create or replace function public.is_admin()
 returns boolean language sql stable security definer set search_path = public
 as $$ select exists(select 1 from public.profiles p where p.id = auth.uid() and p.role = 'admin') $$;
 
+create or replace function public.guard_profile_role_change()
+returns trigger language plpgsql security definer set search_path = public
+as $$
+begin
+  if new.role is distinct from old.role
+     and not public.is_admin()
+     and coalesce(auth.role(), '') <> 'service_role' then
+    raise exception 'Only an administrator may change a profile role'
+      using errcode = '42501';
+  end if;
+  return new;
+end;
+$$;
+
+drop trigger if exists profiles_role_guard on public.profiles;
+create trigger profiles_role_guard
+before update of role on public.profiles
+for each row execute function public.guard_profile_role_change();
+
 create or replace function public.expected_queue_position(current_position integer, selected_commission numeric)
 returns integer language sql immutable
 as $$ select greatest(1, round(current_position / (selected_commission / 15.0))::integer) $$;
