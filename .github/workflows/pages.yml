@@ -1,4 +1,4 @@
-name: Deploy EgyLancer to GitHub Pages
+name: Validate EgyLancer static export
 
 on:
   push:
@@ -8,16 +8,9 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: github-pages
-  cancel-in-progress: false
-
 jobs:
-  build:
+  validate:
     runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      pages: write
     steps:
       - name: Check out repository
         uses: actions/checkout@v6
@@ -30,29 +23,14 @@ jobs:
         with:
           node-version: 22
           cache: pnpm
-      - name: Configure GitHub Pages
-        uses: actions/configure-pages@v5
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
-      - name: Build static site
+      - name: Check TypeScript
+        run: pnpm typecheck
+      - name: Run queue tests
+        run: pnpm test
+      - name: Build static export for GitHub Pages
         run: pnpm build
         env:
           GITHUB_PAGES: "true"
-      - name: Upload Pages artifact
-        uses: actions/upload-pages-artifact@v4
-        with:
-          path: ./out
-
-  deploy:
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    runs-on: ubuntu-latest
-    needs: build
-    permissions:
-      pages: write
-      id-token: write
-    steps:
-      - name: Deploy to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v4
+          GITHUB_PAGES_BASE_PATH: "/Egylancer"

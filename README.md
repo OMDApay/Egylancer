@@ -35,7 +35,15 @@ pnpm build
 استخدم `NEXT_PUBLIC_PAYPAL_CLIENT_ID` لمكوّن Checkout في المتصفح، بينما تحفظ `PAYPAL_CLIENT_SECRET` على الخادم فقط. ابدأ ببيئة Sandbox. يجب إنشاء الطلب والتحقق من المبلغ والعملة وإتمامه من خادم موثوق مع التحقق من توقيع إشعارات PayPal ومنع إعادة تشغيلها. **لا يعتبر تكوين Checkout وحده حساب ضمان (escrow) أو تفويضًا للإفراج عن أموال طرف ثالث**؛ تحقق من أهلية حساب الأعمال في بلدك وشروط PayPal، واختر بنية دفع قانونية متوافقة قبل تسويق أي أموال على أنها محجوزة. لا يوجد معالج دفع في النموذج الحالي.
 
 ## النشر عبر GitHub Pages أو Vercel
-يتضمن `.github/workflows/pages.yml` مسار بناء ونشر ثابتًا عبر GitHub Actions. عند البناء لهذا المستودع يفعّل سير العمل `GITHUB_PAGES=true` ليضبط `basePath` إلى `/egylancer`، وهو مطلوب لمسار صفحات المستودع. بعد اختيار **GitHub Actions** مصدرًا لـPages، يؤدي كل تحديث على `main` إلى بناء ونشر الموقع؛ عنوان Pages المتوقع هو `https://omdapay.github.io/egylancer/` بعد اكتمال النشر.
+GitHub Pages مضبوط حاليًا للنشر من `main` ومجلد الجذر، لذا يحتوي الجذر على نسخة التصدير الثابتة (`index.html` و`_next/`). ملف `.nojekyll` يمنع Jekyll من إسقاط ملفات Next.js ذات الأسماء التي تبدأ بشرطة سفلية. يتحقق `.github/workflows/pages.yml` من الأنواع والاختبارات والبناء.
+
+بعد تعديل واجهة Next.js، حدّث نسخة Pages الثابتة من جذر المشروع بالأوامر التالية ثم ادفع التغييرات إلى `main`:
+
+```sh
+GITHUB_PAGES=true GITHUB_PAGES_BASE_PATH=/Egylancer pnpm build
+cp -a out/. .
+touch .nojekyll
+```
 
 لـVercel، اربط المستودع من **Add New Project** واترك إعدادات Next.js الافتراضية كما هي. لا تضف متغيرات إنتاج أو بيانات شخصية قبل تجهيز التكاملات واختبارها في بيئة مرحلية.
 
